@@ -1,0 +1,403 @@
+name: Branch Protection Management
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'Action to perform'
+        required: true
+        type: choice
+        options:
+          - 'validate'
+          - 'update-main'
+          - 'update-develop'
+          - 'create-release-branch'
+        default: 'validate'
+      branch_name:
+        description: 'Branch name (for release branch creation)'
+        required: false
+        type: string
+  schedule:
+    # Check branch protection weekly
+    - cron: '0 6 * * 1'
+
+jobs:
+  validate-protection:
+    name: Validate Branch Protection
+    runs-on: ubuntu-latest
+    if: github.event.inputs.action == 'validate' || github.event_name == 'schedule'
+    timeout-minutes: 10
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Check main branch protection
+      uses: actions/github-script@v7
+      with:
+        script: |
+          try {
+            const { data: protection } = await github.rest.repos.getBranchProtection({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              branch: 'main'
+            });
+            
+            console.log('Main branch protection status:');
+            console.log('- Enforce admins:', protection.enforce_admins?.enabled || false);
+            console.log('- Require PR reviews:', protection.required_pull_request_reviews ? 'Yes' : 'No');
+            console.log('- Required reviewers:', protection.required_pull_request_reviews?.required_approving_review_count || 0);
+            console.log('- Dismiss stale reviews:', protection.required_pull_request_reviews?.dismiss_stale_reviews || false);
+            console.log('- Require status checks:', protection.required_status_checks ? 'Yes' : 'No');
+            console.log('- Status checks count:', protection.required_status_checks?.contexts?.length || 0);
+            console.log('- Restrict pushes:', protection.restrictions ? 'Yes' : 'No');
+            console.log('- Allow force pushes:', protection.allow_force_pushes?.enabled || false);
+            console.log('- Allow deletions:', protection.allow_deletions?.enabled || false);
+            
+            // Check required status checks
+            const requiredChecks = [
+              'Run Tests',
+              'Build APK', 
+              'Code Coverage',
+              'Android Lint',
+              'Quality Gate',
+              'PR Validation',
+              'Security Check',
+              'Detekt Analysis',
+              'Security Scanning'
+            ];
+            
+            const currentChecks = protection.required_status_checks?.contexts || [];
+            const missingChecks = requiredChecks.filter(check => !currentChecks.includes(check));
+            
+            if (missingChecks.length > 0) {
+              console.log('⚠️ Missing required status checks:', missingChecks.join(', '));
+              core.setFailed(`Missing required status checks: ${missingChecks.join(', ')}`);
+            } else {
+              console.log('✅ All required status checks are configured');
+            }
+            
+          } catch (error) {
+            console.log('❌ Main branch protection not configured');
+            core.setFailed('Main branch protection is not configured');
+          }
+          
+    - name: Check develop branch protection
+      uses: actions/github-script@v7
+      with:
+        script: |
+          try {
+            const { data: protection } = await github.rest.repos.getBranchProtection({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              branch: 'develop'
+            });
+            
+            console.log('Develop branch protection configured ✅');
+            
+          } catch (error) {
+            console.log('⚠️ Develop branch protection not configured');
+          }
+          
+    - name: Generate protection report
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const fs = require('fs');
+          
+          let report = '# Branch Protection Report\n\n';
+          report += `**Generated:** ${new Date().toISOString()}\n`;
+          report += `**Repository:** ${context.repo.owner}/${context.repo.repo}\n\n`;
+          
+          // This would be expanded with actual protection status
+          report += '## Main Branch\n';
+          report += '- Status: Checking...\n\n';
+          
+          report += '## Develop Branch\n';
+          report += '- Status: Checking...\n\n';
+          
+          report += '## Recommendations\n';
+          report += '- Ensure all required status checks are enabled\n';
+          report += '- Verify reviewer requirements are appropriate\n';
+          report += '- Check that force pushes are disabled\n';
+          
+          fs.writeFileSync('branch-protection-report.md', report);
+          
+    - name: Upload protection report
+      uses: actions/upload-artifact@v4
+      with:
+        name: branch-protection-report-${{ github.run_number }}
+        path: branch-protection-report.md
+        retention-days: 30
+
+  update-main-protection:
+    name: Update Main Branch Protection
+    runs-on: ubuntu-latest
+    if: github.event.inputs.action == 'update-main'
+    timeout-minutes: 5
+    
+    steps:
+    - name: Update main branch protection
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const requiredStatusChecks = [
+            'Run Tests',
+            'Build APK',
+            'Code Coverage', 
+            'Android Lint',
+            'Quality Gate',
+            'PR Validation',
+            'Security Check',
+            'Detekt Analysis',
+            'All Checks Status',
+            'Merge Requirements Check'
+          ];
+          
+          try {
+            await github.rest.repos.updateBranchProtection({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              branch: 'main',
+              required_status_checks: {
+                strict: true,
+                contexts: requiredStatusChecks
+              },
+              enforce_admins: true,
+              required_pull_request_reviews: {
+                required_approving_review_count: 1,
+                dismiss_stale_reviews: true,
+                require_code_owner_reviews: true,
+                restrict_pushes_that_create_files: false
+              },
+              restrictions: null,
+              allow_force_pushes: false,
+              allow_deletions: false
+            });
+            
+            console.log('✅ Main branch protection updated successfully');
+            
+          } catch (error) {
+            console.log('❌ Failed to update main branch protection:', error.message);
+            core.setFailed(`Failed to update main branch protection: ${error.message}`);
+          }
+
+  update-develop-protection:
+    name: Update Develop Branch Protection  
+    runs-on: ubuntu-latest
+    if: github.event.inputs.action == 'update-develop'
+    timeout-minutes: 5
+    
+    steps:
+    - name: Update develop branch protection
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const requiredStatusChecks = [
+            'Run Tests',
+            'Build APK',
+            'Detekt Analysis'
+          ];
+          
+          try {
+            await github.rest.repos.updateBranchProtection({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              branch: 'develop',
+              required_status_checks: {
+                strict: true,
+                contexts: requiredStatusChecks
+              },
+              enforce_admins: false,
+              required_pull_request_reviews: {
+                required_approving_review_count: 1,
+                dismiss_stale_reviews: true,
+                require_code_owner_reviews: false
+              },
+              restrictions: null,
+              allow_force_pushes: false,
+              allow_deletions: false
+            });
+            
+            console.log('✅ Develop branch protection updated successfully');
+            
+          } catch (error) {
+            console.log('❌ Failed to update develop branch protection:', error.message);
+            core.setFailed(`Failed to update develop branch protection: ${error.message}`);
+          }
+
+  create-release-branch:
+    name: Create Release Branch
+    runs-on: ubuntu-latest
+    if: github.event.inputs.action == 'create-release-branch'
+    timeout-minutes: 10
+    
+    steps:
+    - name: Validate branch name
+      run: |
+        BRANCH_NAME="${{ github.event.inputs.branch_name }}"
+        if [[ -z "$BRANCH_NAME" ]]; then
+          echo "❌ Branch name is required"
+          exit 1
+        fi
+        
+        if [[ ! "$BRANCH_NAME" =~ ^release/v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9]+)?$ ]]; then
+          echo "❌ Invalid branch name format. Expected: release/v1.0.0"
+          exit 1
+        fi
+        
+        echo "✅ Branch name is valid: $BRANCH_NAME"
+        
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        ref: develop
+        
+    - name: Create release branch
+      run: |
+        BRANCH_NAME="${{ github.event.inputs.branch_name }}"
+        
+        git config user.name "github-actions[bot]"
+        git config user.email "github-actions[bot]@users.noreply.github.com"
+        
+        git checkout -b "$BRANCH_NAME"
+        git push origin "$BRANCH_NAME"
+        
+        echo "✅ Created release branch: $BRANCH_NAME"
+        
+    - name: Set up release branch protection
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const branchName = '${{ github.event.inputs.branch_name }}';
+          
+          const requiredStatusChecks = [
+            'Run Tests',
+            'Build APK',
+            'Code Coverage',
+            'Pre-Release Tests',
+            'Build Release APK',
+            'Security Scan Release',
+            'Detekt Analysis'
+          ];
+          
+          try {
+            await github.rest.repos.updateBranchProtection({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              branch: branchName,
+              required_status_checks: {
+                strict: true,
+                contexts: requiredStatusChecks
+              },
+              enforce_admins: true,
+              required_pull_request_reviews: {
+                required_approving_review_count: 2,
+                dismiss_stale_reviews: true,
+                require_code_owner_reviews: true
+              },
+              restrictions: null,
+              allow_force_pushes: false,
+              allow_deletions: false
+            });
+            
+            console.log(`✅ Release branch protection configured for ${branchName}`);
+            
+          } catch (error) {
+            console.log(`❌ Failed to configure protection for ${branchName}:`, error.message);
+          }
+          
+    - name: Create release preparation issue
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const branchName = '${{ github.event.inputs.branch_name }}';
+          const version = branchName.replace('release/', '');
+          
+          const issueTitle = `Release preparation for ${version}`;
+          const issueBody = `
+          ## 🚀 Release Preparation for ${version}
+          
+          This issue tracks the preparation of release ${version}.
+          
+          ### Pre-release Checklist:
+          - [ ] All features for this release are merged to develop
+          - [ ] Version numbers updated in build.gradle.kts
+          - [ ] Changelog updated with new features and fixes
+          - [ ] Release notes prepared
+          - [ ] All tests passing on release branch
+          - [ ] Security scans completed
+          - [ ] Performance testing completed
+          
+          ### Release Process:
+          - [ ] Create release tag: \`git tag ${version}\`
+          - [ ] Push tag to trigger release workflow
+          - [ ] Verify release artifacts are created
+          - [ ] Test release APK installation
+          - [ ] Merge release branch back to main
+          - [ ] Merge release branch back to develop
+          
+          ### Post-release:
+          - [ ] Monitor for crash reports
+          - [ ] Update documentation
+          - [ ] Plan next release cycle
+          
+          **Release Branch:** \`${branchName}\`
+          **Target Release Date:** TBD
+          
+          This issue was automatically created by the branch protection workflow.
+          `;
+          
+          await github.rest.issues.create({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            title: issueTitle,
+            body: issueBody,
+            labels: ['release', 'release-preparation'],
+            milestone: null
+          });
+
+  protection-summary:
+    name: Protection Summary
+    runs-on: ubuntu-latest
+    needs: [validate-protection, update-main-protection, update-develop-protection, create-release-branch]
+    if: always()
+    
+    steps:
+    - name: Generate summary
+      run: |
+        echo "## 🛡️ Branch Protection Summary" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "**Action:** ${{ github.event.inputs.action || 'validate' }}" >> $GITHUB_STEP_SUMMARY
+        echo "**Trigger:** ${{ github.event_name }}" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        
+        if [[ "${{ needs.validate-protection.result }}" == "success" ]]; then
+          echo "✅ Branch protection validation passed" >> $GITHUB_STEP_SUMMARY
+        elif [[ "${{ needs.validate-protection.result }}" == "failure" ]]; then
+          echo "❌ Branch protection validation failed" >> $GITHUB_STEP_SUMMARY
+        fi
+        
+        if [[ "${{ needs.update-main-protection.result }}" == "success" ]]; then
+          echo "✅ Main branch protection updated" >> $GITHUB_STEP_SUMMARY
+        elif [[ "${{ needs.update-main-protection.result }}" == "failure" ]]; then
+          echo "❌ Main branch protection update failed" >> $GITHUB_STEP_SUMMARY
+        fi
+        
+        if [[ "${{ needs.update-develop-protection.result }}" == "success" ]]; then
+          echo "✅ Develop branch protection updated" >> $GITHUB_STEP_SUMMARY
+        elif [[ "${{ needs.update-develop-protection.result }}" == "failure" ]]; then
+          echo "❌ Develop branch protection update failed" >> $GITHUB_STEP_SUMMARY
+        fi
+        
+        if [[ "${{ needs.create-release-branch.result }}" == "success" ]]; then
+          echo "✅ Release branch created and configured" >> $GITHUB_STEP_SUMMARY
+        elif [[ "${{ needs.create-release-branch.result }}" == "failure" ]]; then
+          echo "❌ Release branch creation failed" >> $GITHUB_STEP_SUMMARY
+        fi
+        
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "### Next Steps:" >> $GITHUB_STEP_SUMMARY
+        echo "- Review branch protection settings in repository settings" >> $GITHUB_STEP_SUMMARY
+        echo "- Ensure all team members understand the protection rules" >> $GITHUB_STEP_SUMMARY
+        echo "- Test the protection rules with a test PR" >> $GITHUB_STEP_SUMMARY

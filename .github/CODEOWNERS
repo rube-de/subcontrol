@@ -1,0 +1,57 @@
+# Global code owners
+# These users will be requested for review when someone opens a pull request
+* @team-leads @senior-developers
+
+# Android application code
+app/src/main/java/**/*.kt @android-team @senior-developers
+app/src/main/res/**/* @android-team @ui-designers
+
+# Test code
+app/src/test/**/*.kt @android-team @qa-team
+app/src/androidTest/**/*.kt @android-team @qa-team
+
+# Build configuration
+*.gradle.kts @build-team @senior-developers
+gradle.properties @build-team @senior-developers
+gradle/ @build-team @senior-developers
+
+# CI/CD workflows
+.github/workflows/ @devops-team @senior-developers
+.github/actions/ @devops-team @senior-developers
+
+# Security and configuration
+app/proguard-rules.pro @security-team @senior-developers
+app/dependency-check-suppressions.xml @security-team @build-team
+app/detekt.yml @code-quality-team @senior-developers
+
+# Documentation
+*.md @tech-writers @team-leads
+docs/ @tech-writers @team-leads
+
+# Kiro specifications and steering
+.kiro/ @team-leads @senior-developers
+
+# Release and deployment
+.github/workflows/release.yml @release-team @senior-developers
+.github/workflows/branch-protection.yml @devops-team @senior-developers
+
+# Database and data layer
+app/src/main/java/**/data/ @data-team @senior-developers
+app/src/main/java/**/database/ @data-team @senior-developers
+
+# UI and presentation layer
+app/src/main/java/**/presentation/ @ui-team @android-team
+app/src/main/java/**/ui/ @ui-team @android-team
+
+# Domain and business logic
+app/src/main/java/**/domain/ @business-logic-team @senior-developers
+app/src/main/java/**/usecase/ @business-logic-team @senior-developers
+
+# Dependency injection
+app/src/main/java/**/di/ @architecture-team @senior-developers
+
+# Localization
+app/src/main/res/values*/ @localization-team @ui-designers
+
+# Security and privacy
+app/src/main/java/**/security/ @security-team @senior-developers

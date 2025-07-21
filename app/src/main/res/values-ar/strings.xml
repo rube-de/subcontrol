@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App Name -->
+    <string name="app_name">مدير الاشتراكات</string>
+    
+    <!-- Common Actions -->
+    <string name="action_add">إضافة</string>
+    <string name="action_edit">تعديل</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_done">تم</string>
+    <string name="action_ok">موافق</string>
+    <string name="action_retry">إعادة المحاولة</string>
+    <string name="action_try_again">حاول مرة أخرى</string>
+    <string name="action_refresh">تحديث</string>
+    <string name="action_view_all">عرض الكل</string>
+    <string name="action_view_analytics">عرض التحليلات</string>
+    <string name="action_search">بحث</string>
+    <string name="action_close_search">إغلاق البحث</string>
+    <string name="action_sort">ترتيب الاشتراكات</string>
+    
+    <!-- Navigation -->
+    <string name="nav_dashboard">لوحة التحكم</string>
+    <string name="nav_subscriptions">الاشتراكات</string>
+    <string name="nav_analytics">التحليلات</string>
+    <string name="nav_settings">الإعدادات</string>
+    <string name="nav_back">رجوع</string>
+    
+    <!-- Dashboard -->
+    <string name="dashboard_welcome_title">مرحباً بعودتك!</string>
+    <string name="dashboard_welcome_subtitle">إليك نظرة عامة على اشتراكاتك</string>
+    <string name="dashboard_loading">جاري تحميل لوحة التحكم…</string>
+    <string name="dashboard_section_spending_overview">نظرة عامة على الإنفاق</string>
+    <string name="dashboard_section_quick_stats">إحصائيات سريعة</string>
+    <string name="dashboard_section_upcoming_renewals">التجديدات القادمة</string>
+    <string name="dashboard_section_trials_ending">التجارب المنتهية قريباً</string>
+    
+    <string name="dashboard_card_monthly">شهرياً</string>
+    <string name="dashboard_card_yearly">سنوياً</string>
+    <string name="dashboard_card_active">نشطة</string>
+    <string name="dashboard_card_renewals">التجديدات</string>
+    
+    <string name="dashboard_subtitle_current_spending">الإنفاق الحالي</string>
+    <string name="dashboard_subtitle_projected_annual">التوقع السنوي</string>
+    <string name="dashboard_subtitle_subscriptions">اشتراكات</string>
+    <string name="dashboard_subtitle_next_30_days">الـ 30 يوماً القادمة</string>
+    
+    <string name="dashboard_upcoming_renewals_subtitle">%d تجديد في الـ 30 يوماً القادمة</string>
+    <string name="dashboard_trials_ending_subtitle">%d تجربة تنتهي في الـ 7 أيام القادمة</string>
+    
+    <string name="dashboard_add_subscription">إضافة اشتراك جديد</string>
+    <string name="dashboard_empty_title">لا توجد اشتراكات بعد</string>
+    <string name="dashboard_empty_description">ابدأ في تتبع اشتراكاتك لرؤية نظرة عامة على إنفاقك والحصول على تذكيرات التجديد.</string>
+    <string name="dashboard_empty_action">أضف اشتراكك الأول</string>
+    
+    <!-- Subscription List -->
+    <string name="subscriptions_title">الاشتراكات</string>
+    <string name="subscriptions_loading">جاري تحميل الاشتراكات…</string>
+    <string name="subscriptions_search_hint">البحث في الاشتراكات…</string>
+    <string name="subscriptions_add_description">إضافة اشتراك</string>
+    
+    <string name="subscriptions_empty_title">لا توجد اشتراكات بعد</string>
+    <string name="subscriptions_empty_description">أضف اشتراكك الأول للبدء</string>
+    <string name="subscriptions_empty_search_title">لم يتم العثور على اشتراكات</string>
+    <string name="subscriptions_empty_search_description">حاول تعديل مصطلحات البحث</string>
+    <string name="subscriptions_empty_search_start_title">ابدأ الكتابة للبحث</string>
+    <string name="subscriptions_empty_search_start_description">البحث بالاسم أو الوصف أو الفئة</string>
+    
+    <string name="subscription_status_active">نشط</string>
+    <string name="subscription_status_inactive">غير نشط</string>
+    <string name="subscription_status_trial">تجربة</string>
+    
+    <!-- Subscription Detail -->
+    <string name="subscription_detail_title">تفاصيل الاشتراك</string>
+    <string name="subscription_detail_edit_title">تعديل الاشتراك</string>
+    <string name="subscription_detail_loading">جاري تحميل تفاصيل الاشتراك…</string>
+    <string name="subscription_detail_not_found">الاشتراك غير موجود</string>
+    <string name="subscription_detail_edit_description">تعديل الاشتراك</string>
+    <string name="subscription_detail_delete_description">حذف الاشتراك</string>
+    
+    <string name="subscription_detail_section_basic_info">المعلومات الأساسية</string>
+    <string name="subscription_detail_section_billing_info">معلومات الفوترة</string>
+    <string name="subscription_detail_section_category">الفئة</string>
+    <string name="subscription_detail_section_trial_info">معلومات التجربة</string>
+    <string name="subscription_detail_section_status">حالة الاشتراك</string>
+    <string name="subscription_detail_section_status_trial">الحالة والتجربة</string>
+    
+    <string name="subscription_field_name">اسم الاشتراك</string>
+    <string name="subscription_field_description">الوصف (اختياري)</string>
+    <string name="subscription_field_amount">المبلغ</string>
+    <string name="subscription_field_currency">العملة</string>
+    <string name="subscription_field_billing_cycle">دورة الفوترة</string>
+    <string name="subscription_field_next_renewal">تاريخ التجديد التالي</string>
+    <string name="subscription_field_trial_end">تاريخ انتهاء التجربة</string>
+    <string name="subscription_field_active_status">اشتراك نشط</string>
+    <string name="subscription_field_trial_status">فترة تجريبية</string>
+    
+    <string name="subscription_detail_amount">المبلغ</string>
+    <string name="subscription_detail_billing_cycle">دورة الفوترة</string>
+    <string name="subscription_detail_next_renewal">التجديد التالي</string>
+    <string name="subscription_detail_monthly_equivalent">المعادل الشهري</string>
+    <string name="subscription_detail_yearly_equivalent">المعادل السنوي</string>
+    <string name="subscription_detail_trial_end_date">تاريخ انتهاء التجربة</string>
+    <string name="subscription_detail_days_remaining">الأيام المتبقية</string>
+    <string name="subscription_detail_status">الحالة</string>
+    <string name="subscription_detail_created">تم الإنشاء</string>
+    <string name="subscription_detail_last_updated">آخر تحديث</string>
+    
+    <string name="subscription_delete_title">حذف الاشتراك</string>
+    <string name="subscription_delete_message">هل أنت متأكد من أنك تريد حذف هذا الاشتراك؟ لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="subscription_delete_confirm">حذف</string>
+    
+    <!-- Billing Cycles -->
+    <string name="billing_cycle_daily">يومياً</string>
+    <string name="billing_cycle_weekly">أسبوعياً</string>
+    <string name="billing_cycle_monthly">شهرياً</string>
+    <string name="billing_cycle_yearly">سنوياً</string>
+    
+    <!-- Analytics -->
+    <string name="analytics_title">التحليلات</string>
+    <string name="analytics_loading">جاري تحميل التحليلات…</string>
+    <string name="analytics_refresh_description">تحديث التحليلات</string>
+    <string name="analytics_error_title">خطأ في تحميل التحليلات</string>
+    
+    <string name="analytics_time_period_monthly">شهرياً</string>
+    <string name="analytics_time_period_yearly">سنوياً</string>
+    
+    <string name="analytics_summary_this_month">هذا الشهر</string>
+    <string name="analytics_summary_this_year">هذا العام</string>
+    <string name="analytics_summary_average">المتوسط</string>
+    <string name="analytics_summary_growth">النمو</string>
+    
+    <string name="analytics_chart_monthly_trends">اتجاهات الإنفاق الشهري</string>
+    <string name="analytics_chart_yearly_trends">اتجاهات الإنفاق السنوي</string>
+    <string name="analytics_chart_category_breakdown">الإنفاق حسب الفئة</string>
+    
+    <string name="analytics_insights_title">رؤى</string>
+    <string name="analytics_insights_active_categories">الفئات النشطة</string>
+    <string name="analytics_insights_active_categories_desc">فئات بها اشتراكات نشطة</string>
+    <string name="analytics_insights_peak_spending">ذروة الإنفاق</string>
+    <string name="analytics_insights_peak_spending_desc">في %s</string>
+    <string name="analytics_insights_active_subscriptions">الاشتراكات النشطة</string>
+    <string name="analytics_insights_trial_subscriptions">%d اشتراك تجريبي</string>
+    
+    <!-- Settings -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_section_display">العرض</string>
+    <string name="settings_section_notifications">الإشعارات</string>
+    
+    <string name="settings_theme_title">المظهر</string>
+    <string name="settings_theme_system">افتراضي النظام</string>
+    <string name="settings_theme_light">فاتح</string>
+    <string name="settings_theme_dark">داكن</string>
+    <string name="settings_theme_dialog_title">اختر المظهر</string>
+    
+    <string name="settings_language_title">اللغة</string>
+    <string name="settings_language_dialog_title">اختر اللغة</string>
+    
+    <string name="settings_currency_title">العملة</string>
+    <string name="settings_currency_dialog_title">اختر العملة</string>
+    
+    <string name="settings_notifications_enable_title">تفعيل الإشعارات</string>
+    <string name="settings_notifications_enable_subtitle">تلقي تذكيرات التجديد والتجربة</string>
+    <string name="settings_notifications_renewal_title">تذكير التجديد</string>
+    <string name="settings_notifications_renewal_subtitle">%d أيام قبل التجديد</string>
+    <string name="settings_notifications_trial_title">تذكير انتهاء التجربة</string>
+    <string name="settings_notifications_trial_subtitle">%d أيام قبل انتهاء التجربة</string>
+    
+    <!-- Categories -->
+    <string name="category_entertainment">الترفيه</string>
+    <string name="category_productivity">الإنتاجية</string>
+    <string name="category_health_fitness">الصحة واللياقة</string>
+    <string name="category_education">التعليم</string>
+    <string name="category_news_magazines">الأخبار والمجلات</string>
+    <string name="category_music">الموسيقى</string>
+    <string name="category_gaming">الألعاب</string>
+    <string name="category_business">الأعمال</string>
+    <string name="category_utilities">المرافق</string>
+    <string name="category_other">أخرى</string>
+    
+    <!-- Sort Options -->
+    <string name="sort_dialog_title">ترتيب حسب</string>
+    <string name="sort_option_name">الاسم</string>
+    <string name="sort_option_cost">التكلفة</string>
+    <string name="sort_option_renewal_date">تاريخ التجديد</string>
+    <string name="sort_option_created_date">تاريخ الإنشاء</string>
+    
+    <!-- Error Messages -->
+    <string name="error_generic">حدث خطأ ما</string>
+    <string name="error_network">خطأ في الشبكة</string>
+    <string name="error_loading_dashboard">حدث خطأ غير متوقع</string>
+    <string name="error_loading_analytics">حدث خطأ غير متوقع أثناء تحميل التحليلات</string>
+    <string name="error_update_theme">فشل في تحديث المظهر</string>
+    <string name="error_update_language">فشل في تحديث اللغة</string>
+    <string name="error_update_currency">فشل في تحديث العملة</string>
+    <string name="error_update_notifications">فشل في تحديث تفضيلات الإشعارات</string>
+    
+    <!-- Validation Messages -->
+    <string name="validation_required_field">هذا الحقل مطلوب</string>
+    <string name="validation_invalid_amount">يرجى إدخال مبلغ صحيح</string>
+    <string name="validation_invalid_date">يرجى اختيار تاريخ صحيح</string>
+    
+    <!-- Date Formats -->
+    <string name="date_format_short">dd MMM yyyy</string>
+    <string name="date_format_long">dd MMM yyyy \'في\' HH:mm</string>
+    
+    <!-- Accessibility -->
+    <string name="accessibility_more_options">خيارات أكثر</string>
+    <string name="accessibility_select_date">اختر التاريخ</string>
+    
+    <!-- Notifications -->
+    <string name="notification_renewal_title">تجديد الاشتراك</string>
+    <string name="notification_renewal_message">%1$s يتجدد خلال %2$d أيام</string>
+    <string name="notification_trial_title">انتهاء التجربة</string>
+    <string name="notification_trial_message">تجربة %1$s تنتهي خلال %2$d أيام</string>
+    
+    <!-- Time Units -->
+    <string name="time_days">أيام</string>
+    <string name="time_day">يوم</string>
+    
+    <!-- Plurals for days -->
+    <plurals name="days_count">
+        <item quantity="zero">%d أيام</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومان</item>
+        <item quantity="few">%d أيام</item>
+        <item quantity="many">%d يوماً</item>
+        <item quantity="other">%d يوم</item>
+    </plurals>
+    
+    <!-- Plurals for subscriptions -->
+    <plurals name="subscriptions_count">
+        <item quantity="zero">لا توجد اشتراكات</item>
+        <item quantity="one">اشتراك واحد</item>
+        <item quantity="two">اشتراكان</item>
+        <item quantity="few">%d اشتراكات</item>
+        <item quantity="many">%d اشتراكاً</item>
+        <item quantity="other">%d اشتراك</item>
+    </plurals>
+    
+    <!-- Plurals for renewals -->
+    <plurals name="renewals_count">
+        <item quantity="zero">لا توجد تجديدات</item>
+        <item quantity="one">تجديد واحد</item>
+        <item quantity="two">تجديدان</item>
+        <item quantity="few">%d تجديدات</item>
+        <item quantity="many">%d تجديداً</item>
+        <item quantity="other">%d تجديد</item>
+    </plurals>
+</resources>

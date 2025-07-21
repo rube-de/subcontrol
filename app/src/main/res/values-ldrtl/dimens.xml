@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- RTL-specific dimensions -->
+    <!-- These dimensions are automatically mirrored for RTL layouts -->
+    
+    <!-- Padding and margins that should be mirrored -->
+    <dimen name="card_margin_start">16dp</dimen>
+    <dimen name="card_margin_end">16dp</dimen>
+    <dimen name="text_margin_start">16dp</dimen>
+    <dimen name="text_margin_end">16dp</dimen>
+    
+    <!-- Icon spacing -->
+    <dimen name="icon_margin_start">8dp</dimen>
+    <dimen name="icon_margin_end">8dp</dimen>
+    
+    <!-- Button spacing -->
+    <dimen name="button_margin_start">12dp</dimen>
+    <dimen name="button_margin_end">12dp</dimen>
+</resources>

@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App Name -->
+    <string name="app_name">Gestor de Suscripciones</string>
+    
+    <!-- Common Actions -->
+    <string name="action_add">Agregar</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_done">Listo</string>
+    <string name="action_ok">Aceptar</string>
+    <string name="action_retry">Reintentar</string>
+    <string name="action_try_again">Intentar de nuevo</string>
+    <string name="action_refresh">Actualizar</string>
+    <string name="action_view_all">Ver todo</string>
+    <string name="action_view_analytics">Ver análisis</string>
+    <string name="action_search">Buscar</string>
+    <string name="action_close_search">Cerrar búsqueda</string>
+    <string name="action_sort">Ordenar suscripciones</string>
+    
+    <!-- Navigation -->
+    <string name="nav_dashboard">Panel</string>
+    <string name="nav_subscriptions">Suscripciones</string>
+    <string name="nav_analytics">Análisis</string>
+    <string name="nav_settings">Configuración</string>
+    <string name="nav_back">Volver</string>
+    
+    <!-- Dashboard -->
+    <string name="dashboard_welcome_title">¡Bienvenido de vuelta!</string>
+    <string name="dashboard_welcome_subtitle">Aquí está tu resumen de suscripciones</string>
+    <string name="dashboard_loading">Cargando tu panel…</string>
+    <string name="dashboard_section_spending_overview">Resumen de gastos</string>
+    <string name="dashboard_section_quick_stats">Estadísticas rápidas</string>
+    <string name="dashboard_section_upcoming_renewals">Próximas renovaciones</string>
+    <string name="dashboard_section_trials_ending">Pruebas que terminan pronto</string>
+    
+    <string name="dashboard_card_monthly">Mensual</string>
+    <string name="dashboard_card_yearly">Anual</string>
+    <string name="dashboard_card_active">Activas</string>
+    <string name="dashboard_card_renewals">Renovaciones</string>
+    
+    <string name="dashboard_subtitle_current_spending">Gasto actual</string>
+    <string name="dashboard_subtitle_projected_annual">Proyección anual</string>
+    <string name="dashboard_subtitle_subscriptions">suscripciones</string>
+    <string name="dashboard_subtitle_next_30_days">próximos 30 días</string>
+    
+    <string name="dashboard_upcoming_renewals_subtitle">%d renovaciones en los próximos 30 días</string>
+    <string name="dashboard_trials_ending_subtitle">%d pruebas terminan en los próximos 7 días</string>
+    
+    <string name="dashboard_add_subscription">Agregar nueva suscripción</string>
+    <string name="dashboard_empty_title">Aún no tienes suscripciones</string>
+    <string name="dashboard_empty_description">Comienza a rastrear tus suscripciones para ver tu resumen de gastos y recibir recordatorios de renovación.</string>
+    <string name="dashboard_empty_action">Agregar tu primera suscripción</string>
+    
+    <!-- Subscription List -->
+    <string name="subscriptions_title">Suscripciones</string>
+    <string name="subscriptions_loading">Cargando suscripciones…</string>
+    <string name="subscriptions_search_hint">Buscar suscripciones…</string>
+    <string name="subscriptions_add_description">Agregar suscripción</string>
+    
+    <string name="subscriptions_empty_title">Aún no tienes suscripciones</string>
+    <string name="subscriptions_empty_description">Agrega tu primera suscripción para comenzar</string>
+    <string name="subscriptions_empty_search_title">No se encontraron suscripciones</string>
+    <string name="subscriptions_empty_search_description">Intenta ajustar tus términos de búsqueda</string>
+    <string name="subscriptions_empty_search_start_title">Comienza a escribir para buscar</string>
+    <string name="subscriptions_empty_search_start_description">Busca por nombre, descripción o categoría</string>
+    
+    <string name="subscription_status_active">Activa</string>
+    <string name="subscription_status_inactive">Inactiva</string>
+    <string name="subscription_status_trial">Prueba</string>
+    
+    <!-- Subscription Detail -->
+    <string name="subscription_detail_title">Detalles de suscripción</string>
+    <string name="subscription_detail_edit_title">Editar suscripción</string>
+    <string name="subscription_detail_loading">Cargando detalles de suscripción…</string>
+    <string name="subscription_detail_not_found">Suscripción no encontrada</string>
+    <string name="subscription_detail_edit_description">Editar suscripción</string>
+    <string name="subscription_detail_delete_description">Eliminar suscripción</string>
+    
+    <string name="subscription_detail_section_basic_info">Información básica</string>
+    <string name="subscription_detail_section_billing_info">Información de facturación</string>
+    <string name="subscription_detail_section_category">Categoría</string>
+    <string name="subscription_detail_section_trial_info">Información de prueba</string>
+    <string name="subscription_detail_section_status">Estado de suscripción</string>
+    <string name="subscription_detail_section_status_trial">Estado y prueba</string>
+    
+    <string name="subscription_field_name">Nombre de suscripción</string>
+    <string name="subscription_field_description">Descripción (Opcional)</string>
+    <string name="subscription_field_amount">Cantidad</string>
+    <string name="subscription_field_currency">Moneda</string>
+    <string name="subscription_field_billing_cycle">Ciclo de facturación</string>
+    <string name="subscription_field_next_renewal">Fecha de próxima renovación</string>
+    <string name="subscription_field_trial_end">Fecha de fin de prueba</string>
+    <string name="subscription_field_active_status">Suscripción activa</string>
+    <string name="subscription_field_trial_status">Período de prueba</string>
+    
+    <string name="subscription_detail_amount">Cantidad</string>
+    <string name="subscription_detail_billing_cycle">Ciclo de facturación</string>
+    <string name="subscription_detail_next_renewal">Próxima renovación</string>
+    <string name="subscription_detail_monthly_equivalent">Equivalente mensual</string>
+    <string name="subscription_detail_yearly_equivalent">Equivalente anual</string>
+    <string name="subscription_detail_trial_end_date">Fecha de fin de prueba</string>
+    <string name="subscription_detail_days_remaining">Días restantes</string>
+    <string name="subscription_detail_status">Estado</string>
+    <string name="subscription_detail_created">Creada</string>
+    <string name="subscription_detail_last_updated">Última actualización</string>
+    
+    <string name="subscription_delete_title">Eliminar suscripción</string>
+    <string name="subscription_delete_message">¿Estás seguro de que quieres eliminar esta suscripción? Esta acción no se puede deshacer.</string>
+    <string name="subscription_delete_confirm">Eliminar</string>
+    
+    <!-- Billing Cycles -->
+    <string name="billing_cycle_daily">Diario</string>
+    <string name="billing_cycle_weekly">Semanal</string>
+    <string name="billing_cycle_monthly">Mensual</string>
+    <string name="billing_cycle_yearly">Anual</string>
+    
+    <!-- Analytics -->
+    <string name="analytics_title">Análisis</string>
+    <string name="analytics_loading">Cargando análisis…</string>
+    <string name="analytics_refresh_description">Actualizar análisis</string>
+    <string name="analytics_error_title">Error al cargar análisis</string>
+    
+    <string name="analytics_time_period_monthly">Mensual</string>
+    <string name="analytics_time_period_yearly">Anual</string>
+    
+    <string name="analytics_summary_this_month">Este mes</string>
+    <string name="analytics_summary_this_year">Este año</string>
+    <string name="analytics_summary_average">Promedio</string>
+    <string name="analytics_summary_growth">Crecimiento</string>
+    
+    <string name="analytics_chart_monthly_trends">Tendencias de gasto mensual</string>
+    <string name="analytics_chart_yearly_trends">Tendencias de gasto anual</string>
+    <string name="analytics_chart_category_breakdown">Gasto por categoría</string>
+    
+    <string name="analytics_insights_title">Perspectivas</string>
+    <string name="analytics_insights_active_categories">Categorías activas</string>
+    <string name="analytics_insights_active_categories_desc">categorías con suscripciones activas</string>
+    <string name="analytics_insights_peak_spending">Gasto máximo</string>
+    <string name="analytics_insights_peak_spending_desc">en %s</string>
+    <string name="analytics_insights_active_subscriptions">Suscripciones activas</string>
+    <string name="analytics_insights_trial_subscriptions">%d suscripciones de prueba</string>
+    
+    <!-- Settings -->
+    <string name="settings_title">Configuración</string>
+    <string name="settings_section_display">Pantalla</string>
+    <string name="settings_section_notifications">Notificaciones</string>
+    
+    <string name="settings_theme_title">Tema</string>
+    <string name="settings_theme_system">Predeterminado del sistema</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_dark">Oscuro</string>
+    <string name="settings_theme_dialog_title">Seleccionar tema</string>
+    
+    <string name="settings_language_title">Idioma</string>
+    <string name="settings_language_dialog_title">Seleccionar idioma</string>
+    
+    <string name="settings_currency_title">Moneda</string>
+    <string name="settings_currency_dialog_title">Seleccionar moneda</string>
+    
+    <string name="settings_notifications_enable_title">Habilitar notificaciones</string>
+    <string name="settings_notifications_enable_subtitle">Recibir recordatorios de renovación y prueba</string>
+    <string name="settings_notifications_renewal_title">Recordatorio de renovación</string>
+    <string name="settings_notifications_renewal_subtitle">%d días antes de la renovación</string>
+    <string name="settings_notifications_trial_title">Recordatorio de fin de prueba</string>
+    <string name="settings_notifications_trial_subtitle">%d días antes de que termine la prueba</string>
+    
+    <!-- Categories -->
+    <string name="category_entertainment">Entretenimiento</string>
+    <string name="category_productivity">Productividad</string>
+    <string name="category_health_fitness">Salud y fitness</string>
+    <string name="category_education">Educación</string>
+    <string name="category_news_magazines">Noticias y revistas</string>
+    <string name="category_music">Música</string>
+    <string name="category_gaming">Juegos</string>
+    <string name="category_business">Negocios</string>
+    <string name="category_utilities">Utilidades</string>
+    <string name="category_other">Otro</string>
+    
+    <!-- Sort Options -->
+    <string name="sort_dialog_title">Ordenar por</string>
+    <string name="sort_option_name">Nombre</string>
+    <string name="sort_option_cost">Costo</string>
+    <string name="sort_option_renewal_date">Fecha de renovación</string>
+    <string name="sort_option_created_date">Fecha de creación</string>
+    
+    <!-- Error Messages -->
+    <string name="error_generic">Algo salió mal</string>
+    <string name="error_network">Error de red</string>
+    <string name="error_loading_dashboard">Ocurrió un error inesperado</string>
+    <string name="error_loading_analytics">Ocurrió un error inesperado al cargar el análisis</string>
+    <string name="error_update_theme">Error al actualizar el tema</string>
+    <string name="error_update_language">Error al actualizar el idioma</string>
+    <string name="error_update_currency">Error al actualizar la moneda</string>
+    <string name="error_update_notifications">Error al actualizar las preferencias de notificación</string>
+    
+    <!-- Validation Messages -->
+    <string name="validation_required_field">Este campo es obligatorio</string>
+    <string name="validation_invalid_amount">Por favor ingresa una cantidad válida</string>
+    <string name="validation_invalid_date">Por favor selecciona una fecha válida</string>
+    
+    <!-- Date Formats -->
+    <string name="date_format_short">dd MMM yyyy</string>
+    <string name="date_format_long">dd MMM yyyy \'a las\' HH:mm</string>
+    
+    <!-- Accessibility -->
+    <string name="accessibility_more_options">Más opciones</string>
+    <string name="accessibility_select_date">Seleccionar fecha</string>
+    
+    <!-- Notifications -->
+    <string name="notification_renewal_title">Renovación de suscripción</string>
+    <string name="notification_renewal_message">%1$s se renueva en %2$d días</string>
+    <string name="notification_trial_title">Fin de prueba</string>
+    <string name="notification_trial_message">La prueba de %1$s termina en %2$d días</string>
+    
+    <!-- Time Units -->
+    <string name="time_days">días</string>
+    <string name="time_day">día</string>
+    
+    <!-- Plurals for days -->
+    <plurals name="days_count">
+        <item quantity="one">%d día</item>
+        <item quantity="other">%d días</item>
+    </plurals>
+    
+    <!-- Plurals for subscriptions -->
+    <plurals name="subscriptions_count">
+        <item quantity="one">%d suscripción</item>
+        <item quantity="other">%d suscripciones</item>
+    </plurals>
+    
+    <!-- Plurals for renewals -->
+    <plurals name="renewals_count">
+        <item quantity="one">%d renovación</item>
+        <item quantity="other">%d renovaciones</item>
+    </plurals>
+</resources>

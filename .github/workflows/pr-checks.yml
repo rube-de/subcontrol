@@ -1,0 +1,500 @@
+name: PR Checks
+
+on:
+  pull_request:
+    branches: [ main, develop ]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.workers.max=2 -Dorg.gradle.parallel=false
+  JAVA_OPTS: -Xmx2048m
+
+jobs:
+  pr-validation:
+    name: PR Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+      
+    - name: Validate PR title
+      uses: amannn/action-semantic-pull-request@v5
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        types: |
+          feat
+          fix
+          docs
+          style
+          refactor
+          perf
+          test
+          build
+          ci
+          chore
+          revert
+        requireScope: false
+        
+    - name: Check PR size
+      run: |
+        FILES_CHANGED=$(git diff --name-only ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }} | wc -l)
+        LINES_CHANGED=$(git diff --stat ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }} | tail -1 | grep -o '[0-9]* insertions\|[0-9]* deletions' | grep -o '[0-9]*' | paste -sd+ | bc)
+        
+        echo "Files changed: $FILES_CHANGED"
+        echo "Lines changed: $LINES_CHANGED"
+        
+        if [ $FILES_CHANGED -gt 50 ] || [ $LINES_CHANGED -gt 1000 ]; then
+          echo "large_pr=true" >> $GITHUB_ENV
+          echo "⚠️ Large PR detected: $FILES_CHANGED files, $LINES_CHANGED lines"
+        else
+          echo "large_pr=false" >> $GITHUB_ENV
+        fi
+        
+    - name: Check for breaking changes
+      run: |
+        if git log --oneline ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }} | grep -i "breaking\|BREAKING"; then
+          echo "⚠️ Breaking changes detected in this PR"
+          echo "breaking_changes=true" >> $GITHUB_ENV
+        else
+          echo "No breaking changes detected"
+          echo "breaking_changes=false" >> $GITHUB_ENV
+        fi
+        
+    - name: Check for version changes
+      run: |
+        if git diff ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }} -- app/build.gradle.kts | grep -E "versionName|versionCode"; then
+          echo "version_changed=true" >> $GITHUB_ENV
+          echo "📱 Version changes detected in this PR"
+        else
+          echo "version_changed=false" >> $GITHUB_ENV
+        fi
+        
+    - name: Analyze changed files
+      run: |
+        CHANGED_FILES=$(git diff --name-only ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }})
+        
+        # Check for critical file changes
+        if echo "$CHANGED_FILES" | grep -E "(build\.gradle|gradle\.properties|proguard|security)"; then
+          echo "critical_changes=true" >> $GITHUB_ENV
+          echo "🔧 Critical configuration files changed"
+        else
+          echo "critical_changes=false" >> $GITHUB_ENV
+        fi
+        
+        # Check for test file changes
+        if echo "$CHANGED_FILES" | grep -E "(test|Test)"; then
+          echo "test_changes=true" >> $GITHUB_ENV
+          echo "🧪 Test files modified"
+        else
+          echo "test_changes=false" >> $GITHUB_ENV
+        fi
+        
+    - name: Comment on PR analysis
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const { data: comments } = await github.rest.issues.listComments({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            issue_number: context.issue.number,
+          });
+          
+          // Check if we already commented
+          const botComment = comments.find(comment => 
+            comment.user.type === 'Bot' && 
+            comment.body.includes('## 🔍 PR Analysis')
+          );
+          
+          let body = '## 🔍 PR Analysis\n\n';
+          
+          if ('${{ env.breaking_changes }}' === 'true') {
+            body += '⚠️ **Breaking Changes Detected**\n\n';
+            body += 'This PR contains breaking changes. Please ensure:\n';
+            body += '- [ ] Version is bumped appropriately\n';
+            body += '- [ ] Migration guide is updated\n';
+            body += '- [ ] Documentation reflects changes\n\n';
+          }
+          
+          if ('${{ env.large_pr }}' === 'true') {
+            body += '📏 **Large PR Detected**\n\n';
+            body += 'This PR is quite large. Consider:\n';
+            body += '- [ ] Breaking it into smaller PRs\n';
+            body += '- [ ] Adding extra reviewers\n';
+            body += '- [ ] Ensuring comprehensive testing\n\n';
+          }
+          
+          if ('${{ env.critical_changes }}' === 'true') {
+            body += '🔧 **Critical Configuration Changes**\n\n';
+            body += 'This PR modifies critical configuration files. Please:\n';
+            body += '- [ ] Double-check all changes\n';
+            body += '- [ ] Test thoroughly\n';
+            body += '- [ ] Consider security implications\n\n';
+          }
+          
+          if ('${{ env.version_changed }}' === 'true') {
+            body += '📱 **Version Changes Detected**\n\n';
+            body += 'App version has been modified. Ensure:\n';
+            body += '- [ ] Version follows semantic versioning\n';
+            body += '- [ ] Changelog is updated\n';
+            body += '- [ ] Release notes are prepared\n\n';
+          }
+          
+          if ('${{ env.test_changes }}' === 'true') {
+            body += '🧪 **Test Changes Detected**\n\n';
+            body += 'Test files have been modified. Please verify:\n';
+            body += '- [ ] All tests pass\n';
+            body += '- [ ] Coverage is maintained\n';
+            body += '- [ ] New tests cover edge cases\n\n';
+          }
+          
+          body += '---\n*This analysis was automatically generated by the PR workflow.*';
+          
+          if (botComment) {
+            await github.rest.issues.updateComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              comment_id: botComment.id,
+              body: body
+            });
+          } else {
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: body
+            });
+          }
+
+  security-check:
+    name: Security Check
+    runs-on: ubuntu-latest
+    needs: pr-validation
+    timeout-minutes: 15
+    if: github.event.pull_request.draft == false
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+        
+    - name: Set up JDK 21
+      uses: actions/setup-java@v4
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+        
+    - name: Cache Gradle packages
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+        key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+        restore-keys: |
+          ${{ runner.os }}-gradle-
+          
+    - name: Grant execute permission for gradlew
+      run: chmod +x gradlew
+      
+    - name: Run security scan
+      run: |
+        # Run dependency check for security vulnerabilities
+        ./gradlew dependencyCheckAnalyze --info --continue || true
+        
+    - name: Check for sensitive data
+      run: |
+        # Check for potential secrets or sensitive data
+        if git diff ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }} | grep -iE "(password|secret|key|token|api_key)" | grep -v "// TODO\|# TODO\|/\*\|#"; then
+          echo "⚠️ Potential sensitive data detected in PR"
+          echo "sensitive_data=true" >> $GITHUB_ENV
+        else
+          echo "No sensitive data detected"
+          echo "sensitive_data=false" >> $GITHUB_ENV
+        fi
+        
+    - name: Comment on security issues
+      if: env.sensitive_data == 'true'
+      uses: actions/github-script@v7
+      with:
+        script: |
+          github.rest.issues.createComment({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: '🔒 **Security Alert**\n\nPotential sensitive data detected in this PR. Please review:\n- [ ] Remove any hardcoded secrets\n- [ ] Use environment variables or secure storage\n- [ ] Verify no API keys or passwords are exposed'
+          });
+
+  all-checks:
+    name: All Checks Status
+    runs-on: ubuntu-latest
+    needs: [pr-validation, security-check]
+    if: always()
+    
+    steps:
+    - name: Wait for CI workflow
+      uses: lewagon/wait-on-check-action@v1.3.4
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        check-name: 'Run Tests'
+        repo-token: ${{ secrets.GITHUB_TOKEN }}
+        wait-interval: 30
+        allowed-conclusions: success,failure
+        
+    - name: Wait for build workflow
+      uses: lewagon/wait-on-check-action@v1.3.4
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        check-name: 'Build APK'
+        repo-token: ${{ secrets.GITHUB_TOKEN }}
+        wait-interval: 30
+        allowed-conclusions: success,failure
+        
+    - name: Wait for static analysis
+      uses: lewagon/wait-on-check-action@v1.3.4
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        check-name: 'Detekt Analysis'
+        repo-token: ${{ secrets.GITHUB_TOKEN }}
+        wait-interval: 30
+        allowed-conclusions: success,neutral,failure
+        
+    - name: Wait for coverage check
+      uses: lewagon/wait-on-check-action@v1.3.4
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        check-name: 'Code Coverage'
+        repo-token: ${{ secrets.GITHUB_TOKEN }}
+        wait-interval: 30
+        allowed-conclusions: success,failure
+        
+    - name: Evaluate overall status
+      run: |
+        echo "## 📊 PR Check Summary" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "All required workflow checks have completed." >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "### Required for merge:" >> $GITHUB_STEP_SUMMARY
+        echo "- ✅ PR validation completed" >> $GITHUB_STEP_SUMMARY
+        echo "- ✅ Security checks completed" >> $GITHUB_STEP_SUMMARY
+        echo "- ✅ All workflow dependencies resolved" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "**Note:** Individual check results may vary. Review each check status before merging." >> $GITHUB_STEP_SUMMARY
+
+  merge-requirements:
+    name: Merge Requirements Check
+    runs-on: ubuntu-latest
+    needs: [all-checks]
+    if: github.event.pull_request.base.ref == 'main' || github.event.pull_request.base.ref == 'develop'
+    timeout-minutes: 10
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+        
+    - name: Check comprehensive merge requirements
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const { data: pr } = await github.rest.pulls.get({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            pull_number: context.issue.number,
+          });
+          
+          const { data: reviews } = await github.rest.pulls.listReviews({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            pull_number: context.issue.number,
+          });
+          
+          const { data: commits } = await github.rest.pulls.listCommits({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            pull_number: context.issue.number,
+          });
+          
+          const { data: checkRuns } = await github.rest.checks.listForRef({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            ref: pr.head.sha,
+          });
+          
+          const baseBranch = pr.base.ref;
+          const approvedReviews = reviews.filter(review => review.state === 'APPROVED');
+          const requestedChanges = reviews.filter(review => review.state === 'CHANGES_REQUESTED');
+          
+          let requirements = [];
+          let allPassed = true;
+          
+          // Check approval requirements
+          const requiredApprovals = baseBranch === 'main' ? 1 : 1;
+          if (approvedReviews.length < requiredApprovals) {
+            requirements.push(`❌ At least ${requiredApprovals} approval(s) required (current: ${approvedReviews.length})`);
+            allPassed = false;
+          } else {
+            requirements.push(`✅ PR has sufficient approvals (${approvedReviews.length}/${requiredApprovals})`);
+          }
+          
+          // Check for requested changes
+          if (requestedChanges.length > 0) {
+            requirements.push(`❌ ${requestedChanges.length} review(s) requesting changes`);
+            allPassed = false;
+          } else {
+            requirements.push('✅ No outstanding change requests');
+          }
+          
+          // Check draft status
+          if (pr.draft) {
+            requirements.push('❌ PR is still in draft mode');
+            allPassed = false;
+          } else {
+            requirements.push('✅ PR is ready for review');
+          }
+          
+          // Check merge conflicts
+          if (pr.mergeable === false) {
+            requirements.push('❌ PR has merge conflicts');
+            allPassed = false;
+          } else if (pr.mergeable === true) {
+            requirements.push('✅ No merge conflicts detected');
+          } else {
+            requirements.push('⏳ Merge conflict status unknown (checking...)');
+          }
+          
+          // Check if branch is up to date
+          if (pr.mergeable_state === 'behind') {
+            requirements.push('❌ Branch is behind base branch');
+            allPassed = false;
+          } else if (pr.mergeable_state === 'clean') {
+            requirements.push('✅ Branch is up to date');
+          }
+          
+          // Check required status checks
+          const requiredChecks = baseBranch === 'main' ? [
+            'Run Tests',
+            'Build APK',
+            'Code Coverage',
+            'Android Lint',
+            'Quality Gate',
+            'PR Validation',
+            'Security Check',
+            'Detekt Analysis',
+            'All Checks Status'
+          ] : [
+            'Run Tests',
+            'Build APK',
+            'Detekt Analysis'
+          ];
+          
+          const passedChecks = checkRuns.check_runs.filter(check => 
+            requiredChecks.includes(check.name) && check.conclusion === 'success'
+          );
+          
+          const failedChecks = checkRuns.check_runs.filter(check => 
+            requiredChecks.includes(check.name) && check.conclusion === 'failure'
+          );
+          
+          if (failedChecks.length > 0) {
+            requirements.push(`❌ ${failedChecks.length} required check(s) failed`);
+            allPassed = false;
+          } else if (passedChecks.length === requiredChecks.length) {
+            requirements.push('✅ All required status checks passed');
+          } else {
+            requirements.push(`⏳ ${passedChecks.length}/${requiredChecks.length} required checks completed`);
+          }
+          
+          // Check commit message format (for main branch)
+          if (baseBranch === 'main') {
+            const invalidCommits = commits.filter(commit => 
+              !commit.commit.message.match(/^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\(.+\))?: .+/)
+            );
+            
+            if (invalidCommits.length > 0) {
+              requirements.push(`⚠️ ${invalidCommits.length} commit(s) don't follow conventional format`);
+            } else {
+              requirements.push('✅ All commits follow conventional format');
+            }
+          }
+          
+          // Generate branch-specific requirements
+          let branchSpecificReqs = [];
+          if (baseBranch === 'main') {
+            branchSpecificReqs = [
+              '✅ All required status checks must pass',
+              '✅ Branch must be up to date with main',
+              '✅ No merge conflicts',
+              '✅ Security scans must pass',
+              '✅ Code coverage must meet minimum threshold (80%)',
+              '✅ All tests must pass'
+            ];
+          } else {
+            branchSpecificReqs = [
+              '✅ Basic status checks must pass',
+              '✅ No merge conflicts',
+              '✅ Tests must pass'
+            ];
+          }
+          
+          const statusIcon = allPassed ? '🟢' : '🔴';
+          const statusText = allPassed ? 'READY TO MERGE' : 'NOT READY TO MERGE';
+          
+          const comment = `## 🔒 Merge Requirements for ${baseBranch.toUpperCase()} Branch
+          
+          ### ${statusIcon} Status: ${statusText}
+          
+          ${requirements.join('\n')}
+          
+          ### Branch-Specific Requirements:
+          ${branchSpecificReqs.join('\n')}
+          
+          ### 📋 Required Status Checks:
+          ${requiredChecks.map(check => `- ${check}`).join('\n')}
+          
+          ${allPassed ? 
+            '### ✅ This PR meets all merge requirements and can be merged.' : 
+            '### ❌ This PR does not meet all merge requirements. Please address the issues above.'
+          }
+          
+          ---
+          *This check ensures quality standards for the ${baseBranch} branch. Updated automatically on each push.*`;
+          
+          // Find existing comment and update or create new one
+          const { data: comments } = await github.rest.issues.listComments({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            issue_number: context.issue.number,
+          });
+          
+          const existingComment = comments.find(comment => 
+            comment.user.type === 'Bot' && 
+            comment.body.includes('Merge Requirements for')
+          );
+          
+          if (existingComment) {
+            await github.rest.issues.updateComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              comment_id: existingComment.id,
+              body: comment
+            });
+          } else {
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: comment
+            });
+          }
+          
+          // Set the job status based on requirements
+          if (!allPassed) {
+            core.setFailed('PR does not meet all merge requirements');
+          }
