@@ -14,6 +14,26 @@ import java.util.Currency
 import java.util.Locale
 
 /**
+ * Safely get the default currency code, falling back to USD if the default locale
+ * doesn't have a country or if currency retrieval fails
+ */
+private fun getDefaultCurrencyCode(): String {
+    return try {
+        val defaultLocale = Locale.getDefault()
+        // If locale doesn't have a country, use US as default
+        val localeWithCountry = if (defaultLocale.country.isBlank()) {
+            Locale("en", "US")
+        } else {
+            defaultLocale
+        }
+        Currency.getInstance(localeWithCountry).currencyCode
+    } catch (e: Exception) {
+        // Fallback to USD if anything goes wrong
+        "USD"
+    }
+}
+
+/**
  * DataStore extension for creating preferences datastore
  */
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_preferences")
@@ -40,7 +60,7 @@ class PreferencesDataStore(private val context: Context) {
         UserPreferences(
             theme = Theme.valueOf(preferences[THEME_KEY] ?: Theme.SYSTEM.name),
             language = preferences[LANGUAGE_KEY] ?: Locale.getDefault().language,
-            currency = preferences[CURRENCY_KEY] ?: Currency.getInstance(Locale.getDefault()).currencyCode,
+            currency = preferences[CURRENCY_KEY] ?: getDefaultCurrencyCode(),
             notificationsEnabled = preferences[NOTIFICATIONS_ENABLED_KEY] ?: true,
             renewalNotificationDays = preferences[RENEWAL_NOTIFICATION_DAYS_KEY] ?: 3,
             trialNotificationDays = preferences[TRIAL_NOTIFICATION_DAYS_KEY] ?: 2,

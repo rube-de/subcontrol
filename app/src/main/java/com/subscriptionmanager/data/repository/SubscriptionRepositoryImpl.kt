@@ -34,6 +34,7 @@ class SubscriptionRepositoryImpl @Inject constructor(
             subscriptionDao.getAllSubscriptions(),
             categoryDao.getAllCategories()
         ) { subscriptions, categories ->
+            println("SubscriptionRepository: Found ${subscriptions.size} subscriptions and ${categories.size} categories")
             val categoryMap = categories.toDomainModelMap()
             subscriptions.toDomainModels(categoryMap)
         }

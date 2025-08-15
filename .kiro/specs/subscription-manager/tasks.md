@@ -14,8 +14,7 @@
     - Write Money data class with currency support
     - Create BillingCycle enum with all supported cycles
     - Write unit tests for domain model business logic
-    - _Requirements: 1.1, 4.2, 5.1_
-
+    - _Requirements: 1.1, 4.2, 5.1_,
   - [x] 2.2 Create Room database entities and DAOs
     - Write SubscriptionEntity with proper Room annotations
     - Write CategoryEntity with Room annotations

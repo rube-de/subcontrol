@@ -38,19 +38,18 @@ fun BottomNavigationBar(
                 },
                 selected = currentRoute == item.route,
                 onClick = {
-                    if (currentRoute != item.route) {
-                        navController.navigate(item.route) {
-                            // Pop up to the start destination of the graph to
-                            // avoid building up a large stack of destinations
-                            popUpTo(navController.graph.startDestinationId) {
-                                saveState = true
-                            }
-                            // Avoid multiple copies of the same destination when
-                            // reselecting the same item
-                            launchSingleTop = true
-                            // Restore state when reselecting a previously selected item
-                            restoreState = true
+                    println("BottomNav: Current route: $currentRoute, Target route: ${item.route}")
+                    // Always navigate to the target route, even if we're already there
+                    // This ensures that clicking Dashboard always takes you to the dashboard
+                    println("BottomNav: Navigating from $currentRoute to ${item.route}")
+                    navController.navigate(item.route) {
+                        // Clear the entire back stack and start fresh
+                        popUpTo(0) {
+                            inclusive = true
                         }
+                        // Avoid multiple copies of the same destination when
+                        // reselecting the same item
+                        launchSingleTop = true
                     }
                 }
             )

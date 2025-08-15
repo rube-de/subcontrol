@@ -53,11 +53,22 @@ fun SubscriptionDetailScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val showDeleteDialog by viewModel.showDeleteDialog.collectAsStateWithLifecycle()
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+    val shouldNavigateBack by viewModel.shouldNavigateBack.collectAsStateWithLifecycle()
     
     // Load subscription when screen is first displayed
     LaunchedEffect(subscriptionId) {
         if (subscriptionId != null) {
             viewModel.loadSubscription(subscriptionId)
+        } else {
+            viewModel.initializeNewSubscription()
+        }
+    }
+    
+    // Handle navigation after successful save
+    LaunchedEffect(shouldNavigateBack) {
+        if (shouldNavigateBack) {
+            viewModel.onNavigationHandled()
+            onNavigateBack()
         }
     }
     
@@ -122,7 +133,11 @@ private fun SubscriptionDetailContent(
             TopAppBar(
                 title = {
                     Text(
-                        text = if (uiState.isEditing) "Edit Subscription" else "Subscription Details",
+                        text = when {
+                            uiState.subscriptionDetails.subscription.id.isEmpty() -> "Add Subscription"
+                            uiState.isEditing -> "Edit Subscription"
+                            else -> "Subscription Details"
+                        },
                         style = MaterialTheme.typography.titleLarge
                     )
                 },

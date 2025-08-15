@@ -39,36 +39,47 @@ class SubscriptionListViewModel @Inject constructor(
         _uiState.value = SubscriptionListUiState.Loading
         
         viewModelScope.launch {
-            combine(
-                subscriptionRepository.getAllSubscriptions(),
-                _searchQuery,
-                _sortOption,
-                _isSearchActive
-            ) { subscriptions, query, sortOption, isSearchActive ->
-                val filteredSubscriptions = if (query.isBlank()) {
-                    subscriptions
-                } else {
-                    filterSubscriptions(subscriptions, query)
-                }
-                
-                val sortedSubscriptions = sortSubscriptions(filteredSubscriptions, sortOption)
-                
-                SubscriptionListUiState.Success(
-                    subscriptions = subscriptions,
-                    filteredSubscriptions = sortedSubscriptions,
-                    searchQuery = query,
-                    sortOption = sortOption,
-                    isSearchActive = isSearchActive
-                )
-            }
-                .catch { throwable ->
-                    _uiState.value = SubscriptionListUiState.Error(
-                        throwable.message ?: "An unexpected error occurred"
+            try {
+                combine(
+                    subscriptionRepository.getAllSubscriptions(),
+                    _searchQuery,
+                    _sortOption,
+                    _isSearchActive
+                ) { subscriptions, query, sortOption, isSearchActive ->
+                    println("SubscriptionListViewModel: Loaded ${subscriptions.size} subscriptions")
+                    
+                    val filteredSubscriptions = if (query.isBlank()) {
+                        subscriptions
+                    } else {
+                        filterSubscriptions(subscriptions, query)
+                    }
+                    
+                    val sortedSubscriptions = sortSubscriptions(filteredSubscriptions, sortOption)
+                    
+                    SubscriptionListUiState.Success(
+                        subscriptions = subscriptions,
+                        filteredSubscriptions = sortedSubscriptions,
+                        searchQuery = query,
+                        sortOption = sortOption,
+                        isSearchActive = isSearchActive
                     )
                 }
-                .collect { state ->
-                    _uiState.value = state
-                }
+                    .catch { throwable ->
+                        println("SubscriptionListViewModel: Error loading subscriptions: ${throwable.message}")
+                        _uiState.value = SubscriptionListUiState.Error(
+                            throwable.message ?: "An unexpected error occurred"
+                        )
+                    }
+                    .collect { state ->
+                        println("SubscriptionListViewModel: State updated to ${state::class.simpleName}")
+                        _uiState.value = state
+                    }
+            } catch (e: Exception) {
+                println("SubscriptionListViewModel: Exception in loadSubscriptions: ${e.message}")
+                _uiState.value = SubscriptionListUiState.Error(
+                    e.message ?: "Failed to load subscriptions"
+                )
+            }
         }
     }
     

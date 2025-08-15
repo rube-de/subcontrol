@@ -9,6 +9,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.subscriptionmanager.data.local.database.AppDatabase
 import com.subscriptionmanager.data.local.database.dao.CategoryDao
 import com.subscriptionmanager.data.local.database.dao.SubscriptionDao
+import com.subscriptionmanager.domain.model.Category
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -89,7 +90,25 @@ object DatabaseModule {
         .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
         // Enable fallback to destructive migration for development
         .fallbackToDestructiveMigration()
+        // Add callback to initialize default categories
+        .addCallback(object : RoomDatabase.Callback() {
+            override fun onCreate(db: SupportSQLiteDatabase) {
+                super.onCreate(db)
+                // Initialize default categories when database is first created
+                initializeDefaultCategoriesSync(db)
+            }
+        })
         .build()
+    }
+    
+    private fun initializeDefaultCategoriesSync(db: SupportSQLiteDatabase) {
+        // Insert default categories directly into the database
+        Category.DEFAULT_CATEGORIES.forEach { category ->
+            db.execSQL(
+                "INSERT OR IGNORE INTO categories (id, name, colorHex, icon) VALUES (?, ?, ?, ?)",
+                arrayOf(category.id, category.name, category.colorHex, category.icon)
+            )
+        }
     }
     
     @Provides

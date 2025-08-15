@@ -2,8 +2,14 @@ package com.subscriptionmanager.presentation.ui.subscriptions
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.subscriptionmanager.domain.model.BillingCycle
+import com.subscriptionmanager.domain.model.Category
+import com.subscriptionmanager.domain.model.Money
+import com.subscriptionmanager.domain.model.Subscription
+import com.subscriptionmanager.domain.usecase.AddSubscriptionUseCase
 import com.subscriptionmanager.domain.usecase.DeleteSubscriptionUseCase
 import com.subscriptionmanager.domain.usecase.GetSubscriptionDetailsUseCase
+import com.subscriptionmanager.domain.usecase.SubscriptionDetails
 import com.subscriptionmanager.domain.usecase.UpdateSubscriptionUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -11,6 +17,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+import java.util.Currency
 import javax.inject.Inject
 
 /**
@@ -19,6 +28,7 @@ import javax.inject.Inject
 @HiltViewModel
 class SubscriptionDetailViewModel @Inject constructor(
     private val getSubscriptionDetailsUseCase: GetSubscriptionDetailsUseCase,
+    private val addSubscriptionUseCase: AddSubscriptionUseCase,
     private val updateSubscriptionUseCase: UpdateSubscriptionUseCase,
     private val deleteSubscriptionUseCase: DeleteSubscriptionUseCase
 ) : ViewModel() {
@@ -31,6 +41,9 @@ class SubscriptionDetailViewModel @Inject constructor(
     
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+    
+    private val _shouldNavigateBack = MutableStateFlow(false)
+    val shouldNavigateBack: StateFlow<Boolean> = _shouldNavigateBack.asStateFlow()
     
     private var currentSubscriptionId: String? = null
     
@@ -56,6 +69,44 @@ class SubscriptionDetailViewModel @Inject constructor(
                     }
                 }
         }
+    }
+    
+    /**
+     * Initializes the screen for adding a new subscription
+     */
+    fun initializeNewSubscription() {
+        currentSubscriptionId = null
+        
+        // Create a dummy subscription details for the form
+        val defaultSubscription = Subscription(
+            id = "", // Will be generated when saving
+            name = "",
+            description = null,
+            cost = Money(0.0, Currency.getInstance("USD")),
+            billingCycle = BillingCycle.MONTHLY,
+            nextRenewalDate = LocalDate.now().plusMonths(1),
+            category = Category.getOtherCategory(),
+            isActive = true,
+            isTrialPeriod = false,
+            trialEndDate = null
+        )
+        
+        val subscriptionDetails = SubscriptionDetails(
+            subscription = defaultSubscription,
+            daysUntilRenewal = 30,
+            daysUntilTrialEnd = null,
+            isRenewalDueSoon = false,
+            isTrialEndingSoon = false,
+            totalPaidToDate = 0.0,
+            projectedYearlyCost = 0.0,
+            costPerDay = 0.0
+        )
+        
+        _uiState.value = SubscriptionDetailUiState.Success(
+            subscriptionDetails = subscriptionDetails,
+            isEditing = true, // Start in editing mode for new subscriptions
+            formState = SubscriptionFormState() // Use default form state
+        )
     }
     
     /**
@@ -132,23 +183,68 @@ class SubscriptionDetailViewModel @Inject constructor(
             
             viewModelScope.launch {
                 try {
-                    val updatedSubscription = formState.toSubscription(currentState.subscriptionDetails.subscription.id)
-                    val result = updateSubscriptionUseCase(updatedSubscription)
-                    
-                    result.fold(
-                        onSuccess = {
-                            // Reload the subscription to get updated details
-                            currentSubscriptionId?.let { loadSubscription(it) }
-                        },
-                        onFailure = { exception ->
-                            _uiState.value = SubscriptionDetailUiState.Error(
-                                exception.message ?: "Failed to update subscription"
-                            )
-                        }
-                    )
+                    if (currentSubscriptionId == null) {
+                        // Creating a new subscription
+                        val subscriptionId = java.util.UUID.randomUUID().toString()
+                        val newSubscription = formState.toSubscription(subscriptionId)
+                        val result = addSubscriptionUseCase(newSubscription)
+                        
+                        result.fold(
+                            onSuccess = {
+                                // For new subscriptions, indicate success and let UI handle navigation
+                                currentSubscriptionId = subscriptionId
+                                
+                                // Create a simple success state - the UI should navigate back
+                                val savedSubscription = formState.toSubscription(subscriptionId)
+                                val costPerDay = when (savedSubscription.billingCycle) {
+                                    BillingCycle.DAILY -> savedSubscription.cost.amount.toDouble()
+                                    BillingCycle.WEEKLY -> savedSubscription.cost.amount.toDouble() / 7
+                                    BillingCycle.MONTHLY -> savedSubscription.cost.amount.toDouble() / 30
+                                    BillingCycle.YEARLY -> savedSubscription.cost.amount.toDouble() / 365
+                                }
+                                
+                                val subscriptionDetails = SubscriptionDetails(
+                                    subscription = savedSubscription,
+                                    daysUntilRenewal = ChronoUnit.DAYS.between(LocalDate.now(), savedSubscription.nextRenewalDate).toInt(),
+                                    daysUntilTrialEnd = savedSubscription.trialEndDate?.let { 
+                                        ChronoUnit.DAYS.between(LocalDate.now(), it).toInt() 
+                                    },
+                                    isRenewalDueSoon = false,
+                                    isTrialEndingSoon = false,
+                                    totalPaidToDate = 0.0,
+                                    projectedYearlyCost = costPerDay * 365,
+                                    costPerDay = costPerDay
+                                )
+                                
+                                // Signal that we should navigate back after successful save
+                                _shouldNavigateBack.value = true
+                            },
+                            onFailure = { exception ->
+                                _uiState.value = SubscriptionDetailUiState.Error(
+                                    exception.message ?: "Failed to create subscription"
+                                )
+                            }
+                        )
+                    } else {
+                        // Updating existing subscription
+                        val updatedSubscription = formState.toSubscription(currentState.subscriptionDetails.subscription.id)
+                        val result = updateSubscriptionUseCase(updatedSubscription)
+                        
+                        result.fold(
+                            onSuccess = {
+                                // Reload the subscription to get updated details
+                                currentSubscriptionId?.let { loadSubscription(it) }
+                            },
+                            onFailure = { exception ->
+                                _uiState.value = SubscriptionDetailUiState.Error(
+                                    exception.message ?: "Failed to update subscription"
+                                )
+                            }
+                        )
+                    }
                 } catch (e: Exception) {
                     _uiState.value = SubscriptionDetailUiState.Error(
-                        e.message ?: "Failed to update subscription"
+                        e.message ?: "Failed to save subscription"
                     )
                 } finally {
                     _isLoading.value = false
@@ -223,6 +319,13 @@ class SubscriptionDetailViewModel @Inject constructor(
                 formState = updatedFormState.copy(validationErrors = validationErrors)
             )
         }
+    }
+    
+    /**
+     * Resets the navigation flag after navigation is handled
+     */
+    fun onNavigationHandled() {
+        _shouldNavigateBack.value = false
     }
     
     /**

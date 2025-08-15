@@ -2,7 +2,9 @@
 inclusion: always
 ---
 
-# Android Development Guidelines
+# Android Development Learnings
+
+Use this learnings while developing with Android. Update this document when you solved bugs, to not run into them again later. 
 
 ## Gradle Testing Commands
 
@@ -58,3 +60,25 @@ This codebase follows Clean Architecture with:
 - Category analytics include breakdown and specific metrics
 - Trend analysis provides historical data with proper data points
 - Handle zero-subscription scenarios gracefully
+
+## Navigation Best Practices
+
+### Bottom Navigation
+- For bottom navigation tabs, use aggressive back stack clearing with `popUpTo(0)` and `inclusive = true` to ensure consistent navigation
+- This prevents issues where clicking a tab doesn't navigate properly after using in-app navigation links
+- Example implementation:
+  ```kotlin
+  navController.navigate(route) {
+      // Clear the entire back stack and start fresh
+      popUpTo(0) {
+          inclusive = true
+      }
+      // Avoid multiple copies of the same destination
+      launchSingleTop = true
+  }
+  ```
+
+### Navigation Debugging
+- Add logging to track navigation events and route changes
+- Check both the current route and target route when debugging navigation issues
+- Monitor the back stack to ensure proper navigation state
